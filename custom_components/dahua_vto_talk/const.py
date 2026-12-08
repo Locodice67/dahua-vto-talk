@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "dahua_vto_talk"
-VERSION = "0.4.10"
+VERSION = "0.4.11"
 
 CONF_RTSP_PORT = "rtsp_port"
 CONF_HTTP_PORT = "http_port"
@@ -73,6 +73,7 @@ CONF_OPEN_DOOR_ENTITY = "open_door_entity"
 CONF_ANNOUNCE_PLAYERS = "announce_players"
 CONF_ANNOUNCE_MESSAGE = "announce_message"
 CONF_SNAPSHOTS = "ring_snapshots"
+CONF_LOUD_RING = "loud_ring"  # critical (iOS) / alarm stream (Android) notification
 CONF_NOTIFY_OPEN = "notify_open_view"  # dashboard opened by tapping the notification
 
 HISTORY_MAX = 50  # rings kept (with their pictures)

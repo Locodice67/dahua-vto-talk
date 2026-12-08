@@ -1,5 +1,17 @@
 # Zmiany
 
+## 0.4.11
+- **Głośne dzwonienie:** nowa opcja (domyślnie wyłączona). Powiadomienie o
+  dzwonku dzwoni mimo wyciszenia i trybu Nie przeszkadzać: na iPhonie jako
+  powiadomienie krytyczne, na Androidzie dźwiękiem alarmu (kanał
+  `alarm_stream`), i wisi do odebrania. Pomysł i propozycja zmian z issue #8,
+  dzięki!
+
+**English:** new "Loud ring (through silent mode)" option, off by default: the
+ring notification is a critical alert on iPhone and uses the alarm stream on
+Android, so it rings through silent mode and Do Not Disturb. Idea and patch
+from issue #8, thanks!
+
 ## 0.4.10
 - **Drugi przycisk otwierania w karcie i okienku**, np. brama wjazdowa obok
   furtki: `gate_entity` (przycisk, zamek, przełącznik albo skrypt) i opcjonalnie

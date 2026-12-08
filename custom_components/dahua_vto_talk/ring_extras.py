@@ -30,6 +30,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_ANNOUNCE_MESSAGE,
     CONF_ANNOUNCE_PLAYERS,
+    CONF_LOUD_RING,
     CONF_NOTIFY_OPEN,
     CONF_NOTIFY_SERVICES,
     CONF_OPEN_DOOR_ENTITY,
@@ -91,6 +92,7 @@ class RingExtras:
         self.announce_message: str = (opts.get(CONF_ANNOUNCE_MESSAGE) or "").strip()
         self.snapshots: bool = opts.get(CONF_SNAPSHOTS, True)
         self.open_view: str = notify_open_view(opts.get(CONF_NOTIFY_OPEN))
+        self.loud: bool = bool(opts.get(CONF_LOUD_RING, False))
         # switches restore these (on by default once configured)
         self.notify_on = True
         self.announce_on = True
@@ -335,6 +337,16 @@ class RingExtras:
             "priority": "high",
             "channel": "Domofon" if house_lang(self.hass) == "pl" else "Doorbell",
         }
+        if self.loud:
+            # rings through silent mode and Do Not Disturb, like a call
+            # iOS: critical alert (the app needs the "Critical Alerts" permission)
+            data["push"] = {
+                "interruption-level": "critical",
+                "sound": {"name": "default", "critical": 1, "volume": 1.0},
+            }
+            # Android: the app's alarm stream channel; stays until answered or cleared
+            data["channel"] = "alarm_stream"
+            data["sticky"] = "true"
         url = self.image_url(ring.get("image"))
         if url:
             data["image"] = url

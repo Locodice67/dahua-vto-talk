@@ -15,6 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_ANNOUNCE_MESSAGE,
+    CONF_LOUD_RING,
     CONF_NOTIFY_OPEN,
     CONF_ANNOUNCE_PLAYERS,
     CONF_CANCEL_CALL_ENTITY,
@@ -243,6 +244,7 @@ class VtoTalkOptionsFlow(OptionsFlow):
                 vol.Optional(
                     CONF_NOTIFY_OPEN, description={"suggested_value": o.get(CONF_NOTIFY_OPEN) or None}
                 ): selector.TextSelector(),
+                vol.Optional(CONF_LOUD_RING, default=o.get(CONF_LOUD_RING, False)): selector.BooleanSelector(),
                 vol.Optional(
                     CONF_OPEN_DOOR_ENTITY, description={"suggested_value": o.get(CONF_OPEN_DOOR_ENTITY) or None}
                 ): selector.EntitySelector(

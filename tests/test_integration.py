@@ -841,6 +841,29 @@ async def test_notification_opens_the_doorbell_view(hass: HomeAssistant, vto: Fa
     assert notes[0]["data"]["url"] == "/lovelace/domofon"
 
 
+async def test_loud_ring_notification(hass: HomeAssistant, vto: FakeVto, tmp_path) -> None:
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    notes = _capture(hass, "notify", "mobile_app_x")
+    await setup_entry(hass, vto, {"notify_services": ["notify.mobile_app_x"], "loud_ring": True})
+    await hass.services.async_call(DOMAIN, "ring", {}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    data = notes[0]["data"]
+    assert data["push"] == {"interruption-level": "critical", "sound": {"name": "default", "critical": 1, "volume": 1.0}}
+    assert data["channel"] == "alarm_stream" and data["sticky"] == "true"
+    assert data["ttl"] == 0 and data["priority"] == "high" and len(data["actions"]) >= 2
+
+
+async def test_quiet_ring_notification_by_default(hass: HomeAssistant, vto: FakeVto, tmp_path) -> None:
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    notes = _capture(hass, "notify", "mobile_app_x")
+    await setup_entry(hass, vto, {"notify_services": ["notify.mobile_app_x"]})
+    await hass.services.async_call(DOMAIN, "ring", {}, blocking=True)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    data = notes[0]["data"]
+    assert data["push"] == {"interruption-level": "time-sensitive"}
+    assert data["channel"] != "alarm_stream" and "sticky" not in data
+
+
 def test_notify_open_view_paths() -> None:
     from custom_components.dahua_vto_talk.ring_extras import notify_open_view  # noqa: PLC0415
 

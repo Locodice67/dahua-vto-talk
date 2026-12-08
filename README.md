@@ -278,6 +278,13 @@ the notification disappears from the phones. Android shows the first three
 buttons (a system limit). The **"Ring notifications on the phone"** switch turns
 them off, e.g. at night.
 
+**Loud ring.** By default the notification is "time-sensitive": it gets
+through focus modes, but a silenced phone stays silent. Turn on **"Loud ring
+(through silent mode)"** and it rings like a call even in silent mode and Do
+Not Disturb: a critical alert on iPhone (allow **Critical Alerts** for the Home
+Assistant app in the iOS settings) and the alarm sound on Android (the app's
+`alarm_stream` channel; it stays until someone answers or it is cleared).
+
 **Tap the notification to answer.** The notification only has quick replies;
 to talk, set **"Dashboard opened by tapping the notification"** to the view with
 the card, e.g. `lovelace/doorbell`. A tap then opens that view on the phone and
@@ -532,6 +539,7 @@ popup appears while the HA app is open on the screen.
 |---|---|---|
 | Doorbell entity | – | Shows the "Someone is at the gate" popup, records the ring in the history. |
 | Phone notification when someone rings | – | Phones with the HA app: picture and reply buttons. |
+| Loud ring (through silent mode) | off | Critical alert on iPhone, alarm sound on Android. |
 | Dashboard opened by tapping the notification | – | E.g. `lovelace/doorbell`: a tap opens the card with the popup, so you can answer. |
 | What opens the gate | – | For "Let the courier in" and "Open gate" in the notification. |
 | Doorbell on speakers | – | Speakers that say "Someone is at the gate". |

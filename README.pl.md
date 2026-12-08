@@ -281,6 +281,14 @@ ktoś odbierze w domu albo odrzuci na tablecie, powiadomienie znika z telefonów
 Na Androidzie widać pierwsze trzy przyciski (limit systemu). Przełącznik
 **„Powiadomienia o dzwonku na telefon”** wyłącza je np. na noc.
 
+**Głośne dzwonienie.** Domyślnie powiadomienie jest „pilne” (time-sensitive):
+przebija tryby skupienia, ale wyciszony telefon zostaje cichy. Włącz
+**„Głośne dzwonienie (mimo wyciszenia)”**, a zadzwoni jak połączenie, także
+przy wyciszeniu i w trybie Nie przeszkadzać: na iPhonie jako powiadomienie
+krytyczne (zezwól na **Alerty krytyczne** dla aplikacji Home Assistant w
+ustawieniach iOS), na Androidzie dźwiękiem alarmu (kanał `alarm_stream`
+aplikacji; wisi, dopóki ktoś nie odbierze albo nie zostanie skasowane).
+
 **Odbieranie z powiadomienia.** Powiadomienie ma tylko szybkie odpowiedzi; żeby
 porozmawiać, ustaw **„Widok otwierany po kliknięciu powiadomienia”** na widok z
 kartą, np. `lovelace/domofon`. Kliknięcie otworzy go na telefonie, a okienko z
@@ -534,6 +542,7 @@ Okienko pojawia się, gdy aplikacja HA jest otwarta na ekranie.
 |---|---|---|
 | Encja dzwonka | – | Pokazuje okienko „Ktoś dzwoni”, zapisuje dzwonek w historii. |
 | Powiadomienie na telefon przy dzwonku | – | Telefony z aplikacją HA: zdjęcie i przyciski odpowiedzi. |
+| Głośne dzwonienie (mimo wyciszenia) | wył. | Powiadomienie krytyczne na iPhonie, dźwięk alarmu na Androidzie. |
 | Widok otwierany po kliknięciu powiadomienia | – | Np. `lovelace/domofon`: kliknięcie otwiera kartę z okienkiem, można od razu odebrać. |
 | Czym otwierać furtkę | – | Dla przycisków „Wpuść kuriera” i „Otwórz furtkę” w powiadomieniu. |
 | Dzwonek na głośnikach | – | Głośniki, które mówią „Ktoś dzwoni do furtki”. |
