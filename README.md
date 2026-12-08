@@ -144,6 +144,10 @@ mode: toggle            # toggle = click start/stop, hold = hold to talk
 mute_while_talking: false
 ```
 
+Two entrances, e.g. a gate and a driveway gate? Add a second button with
+`gate_entity: script.open_driveway` (a button, lock, switch or script) and
+optionally `gate_name: Driveway`. It shows only when set.
+
 Check the entity names in your setup (Settings → Devices → door station). The
 card loads by itself, you do not need to add it under "Resources".
 
@@ -571,6 +575,7 @@ npm i jsdom && node tests/js/card.test.js      # card: resampler, buttons, camer
 node tests/js/quick_replies.test.js            # quick replies (TTS, gate)
 node tests/js/history.test.js                  # ring history in the card
 node tests/js/photo.test.js                    # Picture button, pictures in the history
+node tests/js/gate.test.js                     # second gate button
 ```
 
 ## Authors

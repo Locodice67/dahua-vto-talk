@@ -16,6 +16,8 @@
  *   type: custom:webrtc-camera            # built-in camera view (e.g. a light
  *   url: domofon_sub                      # sub stream via go2rtc / WebRTC)
  * open_door_entity: button.domofon_open_door   # optional
+ * gate_entity: script.open_driveway_gate  # optional second button, e.g. the driveway
+ * gate_name: Brama                        # optional label for it
  * snapshot_button: false                 # hide the "Picture" button (shown while it
  *                                         # rings and during a call; the picture goes
  *                                         # to the ring history)
@@ -47,7 +49,7 @@
  * open, hang up. Other phones/tablets stay quiet.
  */
 
-const CARD_VERSION = "0.4.9";
+const CARD_VERSION = "0.4.10";
 
 // One id per open page: tells "answered here" from "answered on another screen".
 const CLIENT_ID = `c${Math.random().toString(36).slice(2, 10)}`;
@@ -172,6 +174,7 @@ const TEXT = {
     stop: "Zakończ",
     hold: "Przytrzymaj, żeby mówić",
     open: "Otwórz furtkę",
+    gate: "Otwórz bramę",
     courier_on: "Automat: wł.",
     courier_off: "Automat: wył.",
     courier_hint: "Automat dla kuriera: sam odpowiada na dzwonek „proszę zostawić paczkę pod drzwiami” (nie otwiera furtki)",
@@ -248,6 +251,7 @@ const TEXT = {
     stop: "Stop",
     hold: "Hold to talk",
     open: "Open gate",
+    gate: "Open driveway",
     courier_on: "Autopilot: on",
     courier_off: "Autopilot: off",
     courier_hint: "Courier autopilot: answers the bell with \"please leave the parcel at the door\" (never opens the gate)",
@@ -600,6 +604,7 @@ class DahuaVtoTalkCard extends HTMLElement {
           ${ctl("talk", "", "mdi:microphone", c.mode === "hold" ? t.hold : t.talk)}
           ${ctl("mute", "", "mdi:microphone", t.mic_on)}
           ${c.open_door_entity ? ctl("open", "open", "mdi:lock-open-variant", t.open) : ""}
+          ${c.gate_entity ? ctl("gate", "open", "mdi:gate-open", c.gate_name ? esc(c.gate_name) : t.gate) : ""}
           ${this._courierEntity() ? ctl("courier", "courier", "mdi:package-variant-closed", t.courier_off, `title="${t.courier_hint}"`) : ""}
           ${c.snapshot_button !== false ? ctl("photo", "photo", "mdi:camera", t.photo, `title="${t.photo_hint}"`) : ""}
           ${ctl("hangup", "red big", "mdi:phone-hangup", t.hangup)}
@@ -628,6 +633,8 @@ class DahuaVtoTalkCard extends HTMLElement {
     }
     const open = $("open");
     if (open) open.addEventListener("click", () => this._openDoor());
+    const gate = $("gate");
+    if (gate) gate.addEventListener("click", () => this._openDoor(this._config.gate_entity));
     const photo = $("photo");
     if (photo) photo.addEventListener("click", () => this._takePhoto(photo));
     const courier = $("courier");
@@ -1617,8 +1624,7 @@ class DahuaVtoTalkCard extends HTMLElement {
     }
   }
 
-  async _openDoor() {
-    const entity = this._config.open_door_entity;
+  async _openDoor(entity = this._config.open_door_entity) {
     if (!entity) return;
     const domain = entity.split(".")[0];
     const service = { button: "press", lock: "unlock", script: "turn_on", switch: "turn_on" }[domain] || "turn_on";

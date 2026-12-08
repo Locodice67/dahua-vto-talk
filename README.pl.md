@@ -135,6 +135,10 @@ mode: toggle            # toggle = klik start/stop, hold = trzymaj, żeby mówi�
 mute_while_talking: false
 ```
 
+Dwa wejścia, np. furtka i brama wjazdowa? Dodaj drugi przycisk przez
+`gate_entity: script.otworz_brame` (przycisk, zamek, przełącznik albo skrypt) i
+opcjonalnie `gate_name: Brama`. Pokazuje się tylko wtedy, gdy go ustawisz.
+
 Nazwy encji sprawdź u siebie (Ustawienia → Urządzenia → Domofon). Karta ładuje
 się sama, nie trzeba dodawać jej w „Zasobach”.
 
@@ -574,6 +578,7 @@ npm i jsdom && node tests/js/card.test.js      # karta: resampler, przyciski, ka
 node tests/js/quick_replies.test.js             # szybkie odpowiedzi (TTS, furtka)
 node tests/js/history.test.js                   # historia dzwonków w karcie
 node tests/js/photo.test.js                     # przycisk Zdjęcie, zdjęcia w historii
+node tests/js/gate.test.js                      # drugi przycisk otwierania
 ```
 
 ## Autorzy

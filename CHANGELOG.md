@@ -1,5 +1,15 @@
 # Zmiany
 
+## 0.4.10
+- **Drugi przycisk otwierania w karcie i okienku**, np. brama wjazdowa obok
+  furtki: `gate_entity` (przycisk, zamek, przełącznik albo skrypt) i opcjonalnie
+  `gate_name`. Pokazuje się tylko, gdy jest ustawiony, więc istniejące karty
+  wyglądają tak samo.
+
+**English:** an optional second open button in the card and popup (e.g. the
+driveway gate next to the pedestrian gate): `gate_entity`, optional
+`gate_name`. Shown only when set.
+
 ## 0.4.9
 - **Przycisk „Zdjęcie” w okienku i karcie** (kiedy dzwoni i w trakcie
   rozmowy): zapisuje zdjęcie z kamery domofonu, np. gościa albo kuriera z
