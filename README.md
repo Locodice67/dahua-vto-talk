@@ -144,6 +144,13 @@ mode: toggle            # toggle = click start/stop, hold = hold to talk
 mute_while_talking: false
 ```
 
+**Echo** (you hear your own voice back from the gate)? The door station's
+speaker gets into its own microphone. `mute_while_talking: true` mutes the gate
+for the whole time you talk, so in a call you also stop hearing the visitor.
+`mute_while_talking: auto` mutes it only while your voice is heard and brings it
+back right after you stop: no echo, and you still hear the visitor. Lowering
+the microphone volume in the door station's settings helps too.
+
 **Two entrances** (e.g. a pedestrian gate and a driveway gate)? Add a second
 open button to the card. It shows next to **Open gate**, in the card and in the
 popup, and only when set:
@@ -188,7 +195,7 @@ door** and **Coming down**. The card picks the TTS engine from HA by itself;
 set another one with `tts_engine`.
 
 The language of the messages is set in the integration, not in the card: the
-**"Gate message language"** entity (`select`: Polish / English / German /
+**"Gate message language"** entity (`select`: Polish / English / German / Italian /
 Spanish) of the door station device. You can put it on a separate, technical
 dashboard. It starts with HA's language. The card asks the TTS engine whether it
 speaks that language; if not, the gate is not opened and the card says why. A
@@ -598,6 +605,7 @@ node tests/js/quick_replies.test.js            # quick replies (TTS, gate)
 node tests/js/history.test.js                  # ring history in the card
 node tests/js/photo.test.js                    # Picture button, pictures in the history
 node tests/js/gate.test.js                     # second gate button
+node tests/js/mute.test.js                     # mute_while_talking auto, refreshed camera
 ```
 
 ## Authors

@@ -35,7 +35,9 @@
  * tts_engine: tts.google_translate_pl_pl  # optional; default: first tts.* entity
  * courier_auto: false                     # hide the "courier autopilot" toggle
  * mode: toggle | hold                     # default toggle
- * mute_while_talking: false               # mute door audio while you talk
+ * mute_while_talking: false               # mute door audio while you talk;
+ *                                         # "auto": only while your voice is heard
+ *                                         # (no echo, and you still hear the visitor)
  * entry_id: ...                           # only with several door stations
  *
  * call_popup: true                        # the popup looks like this card
@@ -49,7 +51,7 @@
  * open, hang up. Other phones/tablets stay quiet.
  */
 
-const CARD_VERSION = "0.4.11";
+const CARD_VERSION = "0.4.12";
 
 // One id per open page: tells "answered here" from "answered on another screen".
 const CLIENT_ID = `c${Math.random().toString(36).slice(2, 10)}`;
@@ -436,6 +438,10 @@ class DahuaVtoTalkCard extends HTMLElement {
       }
     }
     if (first) this._render();
+    if (this._listening || this._state === "talking") {
+      clearTimeout(this._muteSyncTimer);
+      this._muteSyncTimer = setTimeout(() => this._syncMute(), 400);
+    }
     this._updateCourier();
     this._updateHistory();
     if (!this._config.popup && popupEnabled()) Ringer.maybePreview(ringSettings(hass, this._config));
@@ -1182,6 +1188,38 @@ class DahuaVtoTalkCard extends HTMLElement {
     walk(this.shadowRoot.getElementById("cam"));
   }
 
+  // Door sound off only while you speak: the door station sends your own
+  // voice back (its speaker into its mic), and that echo is what you hear.
+  _duck(peak) {
+    const now = performance.now();
+    if (peak > DUCK_LEVEL) this._duckUntil = now + DUCK_HOLD_MS;
+    const ducked = now < (this._duckUntil || 0);
+    if (ducked === !!this._ducked) return;
+    this._ducked = ducked;
+    if (this._listening) this._setVideosMuted(ducked);
+  }
+
+  // A camera that refreshes (new token, a state change, Open gate) builds a
+  // new <video>, which starts muted or unmuted on its own. Keep what is set.
+  _syncMute() {
+    if (this._boost && this._boost.active) return; // the boosted path holds the sound
+    const talking = this._state === "talking";
+    const muted = !this._listening
+      || (talking && this._config.mute_while_talking === true)
+      || (talking && this._config.mute_while_talking === "auto" && !!this._ducked);
+    // unmuting needs a tap on this page first, or the browser pauses the video
+    const ua = typeof navigator !== "undefined" && navigator.userActivation;
+    if (!muted && ua && !ua.hasBeenActive) return;
+    for (const v of this._findVideos()) {
+      if (v.muted === muted) continue;
+      v.muted = muted;
+      if (!muted && v.play) {
+        const back = () => { v.muted = true; try { Promise.resolve(v.play()).catch(() => {}); } catch (e) { /* ignore */ } };
+        try { Promise.resolve(v.play()).catch(back); } catch (e) { back(); }
+      }
+    }
+  }
+
   // -------------------------------------------------------------- talk
 
   async _startTalk() {
@@ -1267,7 +1305,8 @@ class DahuaVtoTalkCard extends HTMLElement {
         return;
       }
       this._state = "talking";
-      if (this._config.mute_while_talking) this._setVideosMuted(true);
+      this._ducked = false;
+      if (this._config.mute_while_talking === true) this._setVideosMuted(true);
     } else if (msg.event === "stats") {
       this._stats = msg;
     } else if (msg.event === "error") {
@@ -1297,6 +1336,7 @@ class DahuaVtoTalkCard extends HTMLElement {
         peak = 0;
       }
       this._level = peak;
+      if (this._config.mute_while_talking === "auto") this._duck(peak);
       const sock = this._hass.connection.socket;
       if (!sock || sock.readyState !== 1 || this._handlerId == null) return;
       const bytes = new Uint8Array(buf.byteLength + 1);
@@ -1728,6 +1768,11 @@ const REPLY_TEXT = {
         leave: "Per favore lasci il pacco davanti alla porta. Grazie!", coming: "Buongiorno, arrivo subito." },
 };
 
+
+// mute_while_talking: "auto" – how loud your voice must be to mute the door
+// sound, and how long it stays muted after you stop
+const DUCK_LEVEL = 0.06;
+const DUCK_HOLD_MS = 700;
 
 const CARD_TAG = "dahua-vto-talk-card";
 

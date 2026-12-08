@@ -198,6 +198,31 @@ async def test_cancel_call_entity_is_pressed(hass: HomeAssistant, vto: FakeVto) 
     assert hass.states.get("input_button.hangup").state != before
 
 
+async def test_cancel_call_pressed_once_per_answered_call(hass: HomeAssistant, vto: FakeVto) -> None:
+    assert await async_setup_component(hass, "input_button", {"input_button": {"hangup": {}}})
+    presses: list = []
+    hass.bus.async_listen("call_service", lambda e: e.data.get("domain") == "input_button" and presses.append(1))
+    device = (await setup_entry(hass, vto, {CONF_CANCEL_CALL_ENTITY: "input_button.hangup"})).runtime_data
+    await hass.services.async_call(DOMAIN, "ring", {}, blocking=True)
+    device.call_action("answer", "card")
+    await hass.services.async_call(DOMAIN, "play_test_tone", {"seconds": 0.5}, blocking=True)
+    # the talk channel opens again during the same call (mic back on, a quick reply)
+    await hass.services.async_call(DOMAIN, "play_test_tone", {"seconds": 0.5}, blocking=True)
+    await hass.async_block_till_done()
+    assert len(presses) == 1
+    # the next call is hung up again
+    device.call_action("hangup", "card")
+    await hass.services.async_call(DOMAIN, "ring", {}, blocking=True)
+    await hass.services.async_call(DOMAIN, "play_test_tone", {"seconds": 0.5}, blocking=True)
+    await hass.async_block_till_done()
+    assert len(presses) == 2
+    # nothing detected as ringing: still pressed, as before (setups without a ring source)
+    device.call_action("dismiss", "card")
+    await hass.services.async_call(DOMAIN, "play_test_tone", {"seconds": 0.5}, blocking=True)
+    await hass.async_block_till_done()
+    assert len(presses) == 3
+
+
 async def test_busy_backchannel_reports_clear_error(hass: HomeAssistant, vto: FakeVto) -> None:
     await setup_entry(hass, vto)
     vto.set_codec("G.711A", 8000)
@@ -670,7 +695,7 @@ async def test_reply_language_select(hass: HomeAssistant, vto: FakeVto) -> None:
     sel = entity(hass, "select", "reply_language")
     state = hass.states.get(sel)
     assert state.state == "en"  # follows the HA language on first start
-    assert state.attributes["options"] == ["pl", "en", "de", "es"]
+    assert state.attributes["options"] == ["pl", "en", "de", "es", "it"]
     await hass.services.async_call("select", "select_option", {"entity_id": sel, "option": "de"}, blocking=True)
     assert hass.states.get(sel).state == "de"
     assert entry.runtime_data.reply_language == "de"

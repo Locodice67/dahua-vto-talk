@@ -1,5 +1,23 @@
 # Zmiany
 
+## 0.4.12
+- **`mute_while_talking: auto`:** furtka cichnie tylko wtedy, gdy słychać Twój
+  głos, i wraca zaraz po nim. Bez echa, a gościa dalej słychać. `true` i
+  `false` działają jak dotąd.
+- Odświeżony podgląd kamery (nowy token, „Otwórz furtkę” w trakcie rozmowy)
+  zachowuje ustawione wyciszenie, więc echo nie wraca i dźwięk nie znika.
+- „Cancel call” jest wciskany raz na rozmowę. Wcześniej był wciskany przy
+  każdym ponownym otwarciu kanału mówienia (mikrofon, szybka odpowiedź), a
+  domofon to odrzucał i zapychał dziennik ostrzeżeniami.
+- **Język włoski** w integracji, karcie, powiadomieniach i komunikatach przy
+  furtce (PR #7 od DaviRebo, dzięki!).
+
+**English:** `mute_while_talking: auto` (mutes the gate only while your voice
+is heard: no echo, and you still hear the visitor); a refreshed camera keeps
+the mute you set; Cancel call is pressed once per call instead of every time
+the talk channel opens again; Italian translation (PR #7 by DaviRebo, thanks!).
+Reported in issue #5.
+
 ## 0.4.11
 - **Głośne dzwonienie:** nowa opcja (domyślnie wyłączona). Powiadomienie o
   dzwonku dzwoni mimo wyciszenia i trybu Nie przeszkadzać: na iPhonie jako

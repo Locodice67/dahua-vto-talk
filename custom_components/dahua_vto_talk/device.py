@@ -123,6 +123,7 @@ class VtoTalkDevice:
         self.l16_little_endian: bool = opts.get(CONF_L16_LITTLE_ENDIAN, False)
         self.setup_receive_audio: bool = opts.get(CONF_SETUP_RECEIVE_AUDIO, False)
         self.cancel_call_entity: str = opts.get(CONF_CANCEL_CALL_ENTITY, "") or ""
+        self._cancel_pressed = False  # Cancel call already pressed for this call
         self.restore_codec: bool = opts.get(CONF_RESTORE_CODEC, False)
         self._original_codec: tuple[str, str] | None = None
         self.fix_sub_stream: bool = opts.get(CONF_FIX_SUB_STREAM, True)
@@ -381,16 +382,23 @@ class VtoTalkDevice:
         entity_id = self.cancel_call_entity
         if not entity_id:
             return
+        if self.call_state == CALL_ANSWERED and self._cancel_pressed:
+            # already hung up for this call: pressing it again (mic back on,
+            # a quick reply) only makes the VTO refuse
+            return
         domain = entity_id.split(".", 1)[0]
         service = {"button": "press", "input_button": "press", "script": "turn_on", "switch": "turn_on"}.get(domain)
         if service is None:
             return
         try:
+            self._cancel_pressed = True
             await self.hass.services.async_call(domain, service, {"entity_id": entity_id}, blocking=True)
             # the VTO needs a moment to leave the call before the talk track is free
             await asyncio.sleep(0.5)
         except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("Could not press %s before talking: %s", entity_id, err)
+            # with nothing ringing the VTO refuses the hang-up: that is expected
+            level = logging.WARNING if self.call_state == CALL_RINGING else logging.DEBUG
+            _LOGGER.log(level, "Could not press %s before talking: %s", entity_id, err)
 
     async def open_talk(self, client: str, *, packet_bytes: int | None = None, zero_timestamp: bool | None = None) -> TalkHandle:
         """Open the talk track and start the sender. Replaces any open one."""
@@ -665,6 +673,8 @@ class VtoTalkDevice:
         self.call_by = by
         if source is not None or state == CALL_IDLE:
             self.call_source = source
+        if state in (CALL_RINGING, CALL_IDLE):
+            self._cancel_pressed = False  # a new call gets hung up again
         if state == CALL_RINGING:
             self._call_timer = async_call_later(self.hass, self.ring_timeout, self._ring_timed_out)
         elif state == CALL_ANSWERED:

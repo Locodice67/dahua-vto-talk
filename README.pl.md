@@ -135,6 +135,13 @@ mode: toggle            # toggle = klik start/stop, hold = trzymaj, żeby mówi�
 mute_while_talking: false
 ```
 
+**Echo** (słyszysz własny głos z furtki)? Głośnik domofonu wpada do jego
+mikrofonu. `mute_while_talking: true` wycisza furtkę przez cały czas mówienia,
+więc w rozmowie nie słyszysz też gościa. `mute_while_talking: auto` wycisza ją
+tylko wtedy, gdy słychać Twój głos, i od razu przywraca, kiedy przestajesz: bez
+echa i dalej słyszysz gościa. Pomaga też ściszenie mikrofonu w ustawieniach
+domofonu.
+
 **Dwa wejścia** (np. furtka i brama wjazdowa)? Dodaj w karcie drugi przycisk
 otwierania. Pokazuje się obok **Otwórz furtkę**, w karcie i w okienku przy
 dzwonku, i tylko wtedy, gdy go ustawisz:
@@ -178,7 +185,7 @@ drzwiami** i **Zaraz schodzę**. Karta sama bierze silnik TTS z HA (najpierw
 polski, np. `tts.google_translate_pl_pl`); inny wskażesz przez `tts_engine`.
 
 Język komunikatów ustawiasz w integracji, nie w karcie: encja
-**„Język komunikatów przy furtce”** (`select`, polski / angielski / niemiecki /
+**„Język komunikatów przy furtce”** (`select`, polski / angielski / niemiecki / włoski /
 hiszpański) w urządzeniu domofonu. Możesz ją wrzucić na osobny, techniczny
 dashboard. Na start bierze język HA. Karta pyta silnik TTS, czy zna ten język;
 jeśli nie, furtka się nie otwiera, a karta mówi dlaczego. Pojedyncza karta może
@@ -603,6 +610,7 @@ node tests/js/quick_replies.test.js             # szybkie odpowiedzi (TTS, furtk
 node tests/js/history.test.js                   # historia dzwonków w karcie
 node tests/js/photo.test.js                     # przycisk Zdjęcie, zdjęcia w historii
 node tests/js/gate.test.js                      # drugi przycisk otwierania
+node tests/js/mute.test.js                      # mute_while_talking auto, odświeżona kamera
 ```
 
 ## Autorzy
