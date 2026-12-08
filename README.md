@@ -134,7 +134,19 @@ Useful (diagnostic) sensors:
 
 <img src="docs/images/en/card.png" width="420" alt="The door card in the dark theme">
 
-Dashboard → Edit → Add card → Manual:
+**Easiest: the visual editor.** Dashboard → Edit → Add card → search for
+**Dahua VTO Talk**. Pick the camera and what opens the gate from lists, switch
+buttons on and off, and see the card change next to the form. No YAML needed.
+An existing card opens in the same editor with the pencil.
+
+<img src="docs/images/en/editor.png" width="560" alt="The visual editor of the card">
+
+The editor keeps whatever it does not show (an own quick reply list,
+`camera_card`, ring volume, preview boost), so cards written in YAML are safe
+to open in it. Those few options are set in the code editor (**Show code
+editor**), as below.
+
+Or by hand, Dashboard → Edit → Add card → Manual:
 
 ```yaml
 type: custom:dahua-vto-talk-card
@@ -606,6 +618,7 @@ node tests/js/history.test.js                  # ring history in the card
 node tests/js/photo.test.js                    # Picture button, pictures in the history
 node tests/js/gate.test.js                     # second gate button
 node tests/js/mute.test.js                     # mute_while_talking auto, refreshed camera
+node tests/js/editor.test.js                   # visual card editor
 ```
 
 ## Authors

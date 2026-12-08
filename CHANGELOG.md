@@ -1,6 +1,11 @@
 # Zmiany
 
 ## 0.4.12
+- **Edytor wizualny karty:** kartę ustawiasz w formularzu zamiast w YAML.
+  Kamera, furtka, brama, okienko, szybkie odpowiedzi, wyciszanie, przyciski,
+  język i dzwonek – wybierane z list i przełącznikami, z podglądem karty obok.
+  To, czego formularz nie pokazuje (własna lista odpowiedzi, `camera_card`
+  itd.), zostaje nietknięte, więc istniejące karty YAML działają jak dotąd.
 - **`mute_while_talking: auto`:** furtka cichnie tylko wtedy, gdy słychać Twój
   głos, i wraca zaraz po nim. Bez echa, a gościa dalej słychać. `true` i
   `false` działają jak dotąd.
@@ -12,7 +17,8 @@
 - **Język włoski** w integracji, karcie, powiadomieniach i komunikatach przy
   furtce (PR #7 od DaviRebo, dzięki!).
 
-**English:** `mute_while_talking: auto` (mutes the gate only while your voice
+**English:** a visual card editor (no YAML needed; options it does not show
+are kept); `mute_while_talking: auto` (mutes the gate only while your voice
 is heard: no echo, and you still hear the visitor); a refreshed camera keeps
 the mute you set; Cancel call is pressed once per call instead of every time
 the talk channel opens again; Italian translation (PR #7 by DaviRebo, thanks!).

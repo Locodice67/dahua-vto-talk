@@ -124,8 +124,19 @@ Przydatne sensory (diagnostyczne):
 
 <img src="docs/images/pl/card.png" width="420" alt="Karta domofonu w ciemnym motywie">
 
+**Najprościej: edytor wizualny.** Dashboard → Edytuj → Dodaj kartę → wyszukaj
+**Dahua VTO Talk**. Kamerę i to, czym otwierasz furtkę, wybierasz z listy,
+przyciski włączasz przełącznikami, a obok formularza od razu widzisz kartę.
+Bez YAML. Istniejącą kartę otworzysz w tym samym edytorze ołówkiem.
 
-Dashboard → Edytuj → Dodaj kartę → Ręcznie:
+<img src="docs/images/pl/editor.png" width="560" alt="Edytor wizualny karty">
+
+Edytor zostawia w spokoju to, czego nie pokazuje (własną listę szybkich
+odpowiedzi, `camera_card`, głośność dzwonka, wzmocnienie podglądu), więc karty
+pisane w YAML można w nim bezpiecznie otworzyć. Te kilka opcji ustawisz w
+edytorze kodu (**Pokaż edytor kodu**), jak niżej.
+
+Albo ręcznie, Dashboard → Edytuj → Dodaj kartę → Ręcznie:
 
 ```yaml
 type: custom:dahua-vto-talk-card
@@ -611,6 +622,7 @@ node tests/js/history.test.js                   # historia dzwonków w karcie
 node tests/js/photo.test.js                     # przycisk Zdjęcie, zdjęcia w historii
 node tests/js/gate.test.js                      # drugi przycisk otwierania
 node tests/js/mute.test.js                      # mute_while_talking auto, odświeżona kamera
+node tests/js/editor.test.js                    # edytor wizualny karty
 ```
 
 ## Autorzy

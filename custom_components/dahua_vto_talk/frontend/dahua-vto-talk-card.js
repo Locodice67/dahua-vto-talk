@@ -397,6 +397,11 @@ class DahuaVtoTalkCard extends HTMLElement {
     this._built = false;
   }
 
+  static getConfigElement() {
+    defineEditor();
+    return document.createElement(EDITOR_TAG);
+  }
+
   static getStubConfig(hass) {
     const cams = Object.keys(hass.states).filter((e) => e.startsWith("camera."));
     const main = cams.find((e) => /main|domofon|door|vto/i.test(e)) || cams[0];
@@ -1774,6 +1779,256 @@ const REPLY_TEXT = {
 const DUCK_LEVEL = 0.06;
 const DUCK_HOLD_MS = 700;
 
+
+// ---------------------------------------------------------- visual editor
+// The card's options as a form (HA's own ha-form), instead of YAML. Keys the
+// form does not show (camera_card, an own quick_replies list, ...) are kept
+// as they are; the code editor still shows everything.
+
+const EDITOR_TAG = "dahua-vto-talk-card-editor";
+
+const EDITOR_TEXT = {
+  pl: {
+    camera_entity: "Kamera domofonu",
+    open_door_entity: "Czym otwierać furtkę",
+    gate_entity: "Drugi przycisk otwierania (np. brama)",
+    gate_name: "Nazwa drugiego przycisku",
+    call_popup: "Okienko przy dzwonku wygląda jak ta karta",
+    quick_replies: "Szybkie odpowiedzi (Wpuść kuriera, Zostaw pod drzwiami, Zaraz schodzę)",
+    mode: "Przycisk mówienia",
+    mute_while_talking: "Wyciszanie furtki, gdy mówisz",
+    courier_auto: "Przełącznik autopilota kuriera",
+    snapshot_button: "Przycisk Zdjęcie przy dzwonku",
+    history: "Historia dzwonków",
+    advanced: "Zaawansowane",
+    entry_id: "Domofon (tylko przy kilku domofonach)",
+    tts_engine: "Silnik mowy (TTS) dla szybkich odpowiedzi",
+    reply_language: "Język komunikatów przy furtce",
+    ringtone: "Dzwonek w okienku",
+    ring_volume: "Głośność dzwonka (%)",
+    preview_gain_db: "Wzmocnienie dźwięku podglądu (dB)",
+    prefer_webrtc: "Przełączaj podgląd na WebRTC przy rozmowie",
+    h_open_door_entity: "Przycisk, zamek, przełącznik albo skrypt, np. Open Door z integracji Dahua.",
+    h_gate_entity: "Pokazuje się obok furtki tylko wtedy, gdy go ustawisz.",
+    h_call_popup: "Włącz na karcie, z której ma brać wygląd okienko na tym urządzeniu.",
+    h_mute_while_talking: "Auto: furtka cichnie tylko wtedy, gdy słychać Twój głos. Bez echa, a gościa dalej słychać.",
+    h_quick_list: "Masz własną listę szybkich odpowiedzi – zmienisz ją w edytorze kodu.",
+    h_camera_card: "Podgląd z innej karty (camera_card) ustawisz w edytorze kodu.",
+    o_toggle: "Kliknij: start / stop",
+    o_hold: "Przytrzymaj, żeby mówić",
+    o_off: "Nie wyciszaj",
+    o_on: "Wyciszaj przez całą rozmowę",
+    o_auto: "Auto – tylko gdy mówisz (zalecane)",
+    o_default: "Jak w integracji",
+  },
+  en: {
+    camera_entity: "Door camera",
+    open_door_entity: "What opens the gate",
+    gate_entity: "Second open button (e.g. the driveway)",
+    gate_name: "Name of the second button",
+    call_popup: "The ring popup looks like this card",
+    quick_replies: "Quick replies (Let the courier in, Leave at the door, Coming down)",
+    mode: "Talk button",
+    mute_while_talking: "Mute the gate while you talk",
+    courier_auto: "Courier autopilot switch",
+    snapshot_button: "Picture button while it rings",
+    history: "Ring history",
+    advanced: "Advanced",
+    entry_id: "Door station (only with several)",
+    tts_engine: "Speech engine (TTS) for quick replies",
+    reply_language: "Gate message language",
+    ringtone: "Popup ringtone",
+    ring_volume: "Ringtone volume (%)",
+    preview_gain_db: "Preview sound boost (dB)",
+    prefer_webrtc: "Switch the preview to WebRTC when talking",
+    h_open_door_entity: "A button, lock, switch or script, e.g. Open Door from the Dahua integration.",
+    h_gate_entity: "Shown next to the gate button only when set.",
+    h_call_popup: "Turn on in the card the popup on this device should look like.",
+    h_mute_while_talking: "Auto: the gate is muted only while your voice is heard. No echo, and you still hear the visitor.",
+    h_quick_list: "You have your own quick reply list – change it in the code editor.",
+    h_camera_card: "A preview from another card (camera_card) is set in the code editor.",
+    o_toggle: "Click: start / stop",
+    o_hold: "Hold to talk",
+    o_off: "Don't mute",
+    o_on: "Mute for the whole talk",
+    o_auto: "Auto – only while you speak (recommended)",
+    o_default: "As in the integration",
+  },
+  it: {
+    camera_entity: "Telecamera del citofono",
+    open_door_entity: "Cosa apre il cancello",
+    gate_entity: "Secondo pulsante di apertura (es. passo carraio)",
+    gate_name: "Nome del secondo pulsante",
+    call_popup: "Il popup di chiamata ha l'aspetto di questa card",
+    quick_replies: "Risposte rapide (Fai entrare il corriere, Lascia davanti alla porta, Arrivo subito)",
+    mode: "Pulsante per parlare",
+    mute_while_talking: "Silenzia il cancello mentre parli",
+    courier_auto: "Interruttore risposta automatica corriere",
+    snapshot_button: "Pulsante Foto durante lo squillo",
+    history: "Storico degli squilli",
+    advanced: "Avanzate",
+    entry_id: "Citofono (solo con più citofoni)",
+    tts_engine: "Motore vocale (TTS) per le risposte rapide",
+    reply_language: "Lingua dei messaggi al cancello",
+    ringtone: "Suoneria del popup",
+    ring_volume: "Volume della suoneria (%)",
+    preview_gain_db: "Amplificazione audio anteprima (dB)",
+    prefer_webrtc: "Passa l'anteprima a WebRTC quando parli",
+    h_open_door_entity: "Un pulsante, una serratura, un interruttore o uno script, es. Open Door dall'integrazione Dahua.",
+    h_gate_entity: "Appare accanto al cancello solo se impostato.",
+    h_call_popup: "Attivalo nella card che il popup deve imitare su questo dispositivo.",
+    h_mute_while_talking: "Auto: il cancello viene silenziato solo mentre si sente la tua voce. Niente eco, e senti ancora il visitatore.",
+    h_quick_list: "Hai una tua lista di risposte rapide – modificala nell'editor di codice.",
+    h_camera_card: "Un'anteprima da un'altra card (camera_card) si imposta nell'editor di codice.",
+    o_toggle: "Clic: avvia / ferma",
+    o_hold: "Tieni premuto per parlare",
+    o_off: "Non silenziare",
+    o_on: "Silenzia per tutta la conversazione",
+    o_auto: "Auto – solo mentre parli (consigliato)",
+    o_default: "Come nell'integrazione",
+  },
+};
+
+// options that are on unless set to false: the form shows them on, and
+// "on" is stored by leaving the key out (as before the editor existed)
+const EDITOR_DEFAULT_ON = ["courier_auto", "snapshot_button", "history", "prefer_webrtc"];
+const OPEN_DOMAINS = ["button", "input_button", "lock", "script", "switch"];
+
+function editorSchema(config, tx) {
+  const sel = (options) => ({ select: { mode: "dropdown", options } });
+  const main = [
+    { name: "camera_entity", selector: { entity: { domain: "camera" } } },
+    { name: "open_door_entity", selector: { entity: { domain: OPEN_DOMAINS } } },
+    { name: "gate_entity", selector: { entity: { domain: OPEN_DOMAINS } } },
+  ];
+  if (config.gate_entity) main.push({ name: "gate_name", selector: { text: {} } });
+  main.push({ name: "call_popup", selector: { boolean: {} } });
+  if (!Array.isArray(config.quick_replies)) main.push({ name: "quick_replies", selector: { boolean: {} } });
+  main.push(
+    { name: "mode", required: true, selector: sel([{ value: "toggle", label: tx.o_toggle }, { value: "hold", label: tx.o_hold }]) },
+    { name: "mute_while_talking", required: true, selector: sel([
+      { value: "off", label: tx.o_off }, { value: "on", label: tx.o_on }, { value: "auto", label: tx.o_auto },
+    ]) },
+    { name: "courier_auto", selector: { boolean: {} } },
+    { name: "snapshot_button", selector: { boolean: {} } },
+    { name: "history", selector: { boolean: {} } },
+  );
+  const langs = [{ value: "default", label: tx.o_default }, ...Object.keys(REPLY_TEXT).map((k) => ({ value: k, label: REPLY_TEXT[k].label }))];
+  const tones = [{ value: "default", label: tx.o_default }, ...["dingdong", "bells", "marimba", "drop", "harp", "off"].map((v) => ({ value: v, label: v }))];
+  return [
+    ...main,
+    {
+      type: "expandable", name: "advanced", title: tx.advanced, flatten: true,
+      schema: [
+        { name: "entry_id", selector: { config_entry: { integration: "dahua_vto_talk" } } },
+        { name: "tts_engine", selector: { entity: { domain: "tts" } } },
+        { name: "reply_language", required: true, selector: sel(langs) },
+        { name: "ringtone", required: true, selector: sel(tones) },
+        { name: "prefer_webrtc", selector: { boolean: {} } },
+      ],
+    },
+  ];
+}
+
+// card config -> what the form shows
+function editorData(config) {
+  const d = { ...config };
+  d.mode = config.mode || "toggle";
+  d.mute_while_talking = config.mute_while_talking === "auto" ? "auto" : config.mute_while_talking === true ? "on" : "off";
+  for (const k of EDITOR_DEFAULT_ON) d[k] = config[k] !== false;
+  d.call_popup = config.call_popup === true;
+  if (!Array.isArray(config.quick_replies)) d.quick_replies = config.quick_replies === true;
+  d.reply_language = config.reply_language || "default";
+  d.ringtone = config.ringtone || "default";
+  return d;
+}
+
+// what the form gives back -> card config (only what differs from the defaults)
+function editorToConfig(old, value) {
+  const c = { ...old };
+  const set = (k, v, empty) => { if (v === undefined || v === null || v === "" || v === empty) delete c[k]; else c[k] = v; };
+  for (const k of ["camera_entity", "open_door_entity", "gate_entity", "gate_name", "entry_id", "tts_engine", "reply_language", "ringtone"]) {
+    if (!(k in value)) continue;
+    const v = typeof value[k] === "string" ? value[k].trim() : value[k];
+    set(k, (k === "reply_language" || k === "ringtone") && v === "default" ? "" : v);
+  }
+  if (!c.gate_entity) delete c.gate_name;
+  if ("mode" in value) set("mode", value.mode, "toggle");
+  if ("mute_while_talking" in value) {
+    const m = value.mute_while_talking;
+    if (m === "auto") c.mute_while_talking = "auto";
+    else if (m === "on") c.mute_while_talking = true;
+    else delete c.mute_while_talking;
+  }
+  for (const k of EDITOR_DEFAULT_ON) if (k in value) { if (value[k] === false) c[k] = false; else delete c[k]; }
+  if ("call_popup" in value) { if (value.call_popup) c.call_popup = true; else delete c.call_popup; }
+  if ("quick_replies" in value && !Array.isArray(old.quick_replies)) {
+    if (value.quick_replies) c.quick_replies = true; else delete c.quick_replies;
+  }
+  return c;
+}
+
+class DahuaVtoTalkCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = { ...(config || {}) };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) this._form.hass = hass;
+    else this._render();
+  }
+
+  get _tx() {
+    const lang = String((this._hass && (this._hass.locale && this._hass.locale.language || this._hass.language)) || "en").slice(0, 2);
+    return EDITOR_TEXT[lang] || EDITOR_TEXT.en;
+  }
+
+  _render() {
+    if (!this._hass || !this._config) return;
+    const tx = this._tx;
+    if (!this._root) {
+      this._root = this.attachShadow ? this.attachShadow({ mode: "open" }) : this;
+      this._root.innerHTML = `<style>
+        .note { color: var(--secondary-text-color); font-size: 13px; margin: 0 0 12px; }
+        .warn { color: var(--secondary-text-color); font-size: 13px; padding: 8px 0; }
+      </style><div id="notes"></div><div id="form"></div>`;
+    }
+    const notes = [];
+    if (Array.isArray(this._config.quick_replies)) notes.push(tx.h_quick_list);
+    if (this._config.camera_card) notes.push(tx.h_camera_card);
+    this._root.getElementById("notes").innerHTML = notes.map((n) => `<p class="note">${n}</p>`).join("");
+    const box = this._root.getElementById("form");
+    if (!customElements.get("ha-form")) {
+      box.innerHTML = `<div class="warn">Visual editor needs a newer Home Assistant. Use the code editor.</div>`;
+      return;
+    }
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.computeLabel = (s) => tx[s.name] || s.title || s.name;
+      this._form.computeHelper = (s) => tx[`h_${s.name}`] || "";
+      this._form.addEventListener("value-changed", (ev) => {
+        ev.stopPropagation();
+        this._config = editorToConfig(this._config, ev.detail.value || {});
+        this._form.schema = editorSchema(this._config, this._tx);
+        this._form.data = editorData(this._config);
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+      });
+      box.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.schema = editorSchema(this._config, tx);
+    this._form.data = editorData(this._config);
+  }
+}
+
+function defineEditor() {
+  try {
+    if (!customElements.get(EDITOR_TAG)) customElements.define(EDITOR_TAG, class extends DahuaVtoTalkCardEditor {});
+  } catch (e) { /* already defined in this registry */ }
+}
+
 const CARD_TAG = "dahua-vto-talk-card";
 
 // This file is loaded very early (extra_module_url), sometimes before the
@@ -1797,6 +2052,7 @@ function defineCard() {
 
 if (typeof customElements !== "undefined") {
   const first = defineCard();
+  defineEditor();
   window.customCards = window.customCards || [];
   if (!window.customCards.some((c) => c.type === CARD_TAG)) {
     window.customCards.push({
