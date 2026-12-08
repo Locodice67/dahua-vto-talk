@@ -135,9 +135,24 @@ mode: toggle            # toggle = klik start/stop, hold = trzymaj, żeby mówi�
 mute_while_talking: false
 ```
 
-Dwa wejścia, np. furtka i brama wjazdowa? Dodaj drugi przycisk przez
-`gate_entity: script.otworz_brame` (przycisk, zamek, przełącznik albo skrypt) i
-opcjonalnie `gate_name: Brama`. Pokazuje się tylko wtedy, gdy go ustawisz.
+**Dwa wejścia** (np. furtka i brama wjazdowa)? Dodaj w karcie drugi przycisk
+otwierania. Pokazuje się obok **Otwórz furtkę**, w karcie i w okienku przy
+dzwonku, i tylko wtedy, gdy go ustawisz:
+
+```yaml
+type: custom:dahua-vto-talk-card
+camera_entity: camera.domofon_main
+open_door_entity: button.domofon_open_door  # pierwszy przycisk: furtka
+gate_entity: script.otworz_brame            # drugi przycisk: to, co otwiera bramę
+gate_name: Brama                            # opcjonalnie, domyślnie „Otwórz bramę”
+```
+
+`gate_entity` może być przyciskiem (zostanie naciśnięty), zamkiem (otwarty),
+przełącznikiem albo skryptem (włączony). Jeśli brama jest na drugim
+przekaźniku domofonu albo na module DEE1010B, wpisz encję, którą daje do tego
+integracja Dahua; jeśli to osobny napęd bramy, jego własną encję albo skrypt.
+Identyfikator encji znajdziesz w Ustawienia → Urządzenia i usługi → Encje →
+encja → ikonka koła zębatego.
 
 Nazwy encji sprawdź u siebie (Ustawienia → Urządzenia → Domofon). Karta ładuje
 się sama, nie trzeba dodawać jej w „Zasobach”.

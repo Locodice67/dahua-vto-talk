@@ -144,9 +144,23 @@ mode: toggle            # toggle = click start/stop, hold = hold to talk
 mute_while_talking: false
 ```
 
-Two entrances, e.g. a gate and a driveway gate? Add a second button with
-`gate_entity: script.open_driveway` (a button, lock, switch or script) and
-optionally `gate_name: Driveway`. It shows only when set.
+**Two entrances** (e.g. a pedestrian gate and a driveway gate)? Add a second
+open button to the card. It shows next to **Open gate**, in the card and in the
+popup, and only when set:
+
+```yaml
+type: custom:dahua-vto-talk-card
+camera_entity: camera.door_main
+open_door_entity: button.door_open_door   # first button: the pedestrian gate
+gate_entity: script.open_driveway         # second button: anything that opens the other one
+gate_name: Driveway                       # optional, default "Open driveway"
+```
+
+`gate_entity` can be a button (pressed), a lock (unlocked), a switch or a
+script (turned on). If the driveway gate is on the door station's second relay
+or a DEE1010B module, use the entity your Dahua integration gives for it; if
+it is a separate gate motor, use its own entity or a script. Find the entity ID
+in Settings → Devices & services → Entities → the entity → gear icon.
 
 Check the entity names in your setup (Settings → Devices → door station). The
 card loads by itself, you do not need to add it under "Resources".
